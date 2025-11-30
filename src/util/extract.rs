@@ -1,0 +1,92 @@
+//! Archive extraction utilities for ZIP and tar.gz formats.
+
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
+
+use anyhow::{anyhow, Context, Result};
+use flate2::read::GzDecoder;
+use tar::Archive as TarArchive;
+use zip::ZipArchive;
+
+/// Extracts an archive to a destination directory.
+///
+/// Supports ZIP and tar.gz formats. The format can be auto-detected from the
+/// file extension or explicitly specified via `format_hint`.
+///
+/// # Arguments
+/// * `archive` - Path to the archive file
+/// * `dest` - Destination directory for extracted files
+/// * `format_hint` - Optional format override ("zip", "tar.gz", "tgz")
+///
+/// # Returns
+/// List of paths to extracted files.
+pub fn extract_with_hint(
+    archive: &Path,
+    dest: &Path,
+    format_hint: Option<&str>,
+) -> Result<Vec<PathBuf>> {
+    fs::create_dir_all(dest)?;
+    let file = fs::File::open(archive)?;
+    let format = format_hint
+        .map(|s| s.to_lowercase())
+        .or_else(|| {
+            archive
+                .extension()
+                .and_then(|s| s.to_str())
+                .map(|s| s.to_lowercase())
+        })
+        .unwrap_or_default();
+
+    match format.as_str() {
+        "zip" => extract_zip(file, dest),
+        "tar.gz" | "tgz" | "gz"
+            if archive.to_string_lossy().contains(".tar.") || format_hint.is_some() =>
+        {
+            extract_targz(file, dest)
+        }
+        _ if archive.to_string_lossy().ends_with(".tar.gz") => extract_targz(file, dest),
+        _ => Err(anyhow!(
+            "Unsupported archive format for {}",
+            archive.display()
+        )),
+    }
+}
+
+/// Extracts a ZIP archive.
+fn extract_zip(file: fs::File, dest: &Path) -> Result<Vec<PathBuf>> {
+    let mut archive = ZipArchive::new(file)?;
+    let mut paths = Vec::new();
+    for i in 0..archive.len() {
+        let mut zip_file = archive.by_index(i)?;
+        let out_path = dest.join(zip_file.mangled_name());
+        if zip_file.name().ends_with('/') {
+            fs::create_dir_all(&out_path)?;
+            continue;
+        }
+        if let Some(parent) = out_path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        let mut out_file = fs::File::create(&out_path)?;
+        std::io::copy(&mut zip_file, &mut out_file)?;
+        paths.push(out_path);
+    }
+    Ok(paths)
+}
+
+/// Extracts a tar.gz archive.
+fn extract_targz(file: fs::File, dest: &Path) -> Result<Vec<PathBuf>> {
+    let mut archive = TarArchive::new(GzDecoder::new(file));
+    let mut paths = Vec::new();
+    archive
+        .unpack(dest)
+        .with_context(|| "Failed to unpack tar.gz")?;
+    for entry in walkdir::WalkDir::new(dest) {
+        let entry = entry?;
+        if entry.file_type().is_file() {
+            paths.push(entry.path().to_path_buf());
+        }
+    }
+    Ok(paths)
+}

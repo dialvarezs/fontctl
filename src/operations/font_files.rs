@@ -138,3 +138,62 @@ pub fn generate_target_name(
 
     None
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sanitize_name_handles_spaces() {
+        assert_eq!(sanitize_name("Font Name"), "font_name");
+        assert_eq!(sanitize_name("Open Sans"), "open_sans");
+    }
+
+    #[test]
+    fn sanitize_name_lowercases() {
+        assert_eq!(sanitize_name("UPPERCASE"), "uppercase");
+        assert_eq!(sanitize_name("MixedCase"), "mixedcase");
+    }
+
+    #[test]
+    fn sanitize_name_trims_whitespace() {
+        assert_eq!(sanitize_name("  spaced  "), "spaced");
+    }
+
+    #[test]
+    fn dest_filename_generates_correct_name() {
+        assert_eq!(dest_filename("Roboto", "font.ttf", "ttf"), "roboto-font.ttf");
+        assert_eq!(
+            dest_filename("Open Sans", "regular.otf", "otf"),
+            "open_sans-regular.otf"
+        );
+    }
+
+    #[test]
+    fn dest_filename_strips_fontxide_prefix() {
+        assert_eq!(
+            dest_filename("Roboto", "fontxide-123-456-font.ttf", "ttf"),
+            "roboto-font.ttf"
+        );
+    }
+
+    #[test]
+    fn generate_target_name_uses_map() {
+        let mut map = HashMap::new();
+        map.insert("source.ttf".to_string(), "mapped.ttf".to_string());
+
+        let path = PathBuf::from("source.ttf");
+        let result = generate_target_name("Font", &path, "ttf", &map);
+
+        assert_eq!(result, Some("mapped.ttf".to_string()));
+    }
+
+    #[test]
+    fn generate_target_name_returns_none_for_missing() {
+        let map = HashMap::new();
+        let path = PathBuf::from("/nonexistent/file.ttf");
+
+        let result = generate_target_name("Font", &path, "ttf", &map);
+        assert!(result.is_none());
+    }
+}

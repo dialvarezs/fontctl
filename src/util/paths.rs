@@ -43,3 +43,28 @@ pub fn default_fonts_dir() -> PathBuf {
 pub fn looks_like_manifest(target: &str) -> bool {
     target.ends_with(".yml") || target.ends_with(".yaml") || target.eq_ignore_ascii_case("manifest.yml")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn looks_like_manifest_detects_yml() {
+        assert!(looks_like_manifest("file.yml"));
+        assert!(looks_like_manifest("/path/to/manifest.yml"));
+        assert!(looks_like_manifest("fonts.yaml"));
+    }
+
+    #[test]
+    fn looks_like_manifest_rejects_non_manifest() {
+        assert!(!looks_like_manifest("roboto"));
+        assert!(!looks_like_manifest("font-name"));
+        assert!(!looks_like_manifest("file.txt"));
+    }
+
+    #[test]
+    fn default_fonts_dir_returns_path() {
+        let path = default_fonts_dir();
+        assert!(!path.as_os_str().is_empty());
+    }
+}

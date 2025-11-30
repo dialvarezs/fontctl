@@ -1,0 +1,26 @@
+name: TestFont
+description: A test font for unit tests
+homepage: https://example.com
+resources:
+  default:
+    urls:
+      - https://example.com/testfont.zip
+fonts:
+  - name: TestFont
+    styles:
+      - family_name: TestFont
+        type: Regular
+        font: TestFont-Regular.ttf
+      - family_name: TestFont
+        type: Bold
+        font: TestFont-Bold.ttf
+      - family_name: TestFont
+        type: Light
+        preferred_family_name: TestFont
+        preferred_type: Light
+        font: TestFont-Light.ttf
+      - family_name: TestFont
+        type: Light Italic
+        preferred_family_name: TestFont
+        preferred_type: Light Italic
+        font: TestFont-LightItalic.ttf

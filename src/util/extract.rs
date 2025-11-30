@@ -90,3 +90,70 @@ fn extract_targz(file: fs::File, dest: &Path) -> Result<Vec<PathBuf>> {
     }
     Ok(paths)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+    use tempfile::tempdir;
+
+    #[test]
+    fn extracts_zip_archive() {
+        let dir = tempdir().unwrap();
+        let zip_path = dir.path().join("test.zip");
+
+        // Create a simple ZIP
+        {
+            let file = fs::File::create(&zip_path).unwrap();
+            let mut zip = zip::ZipWriter::new(file);
+            zip.start_file::<_, ()>("hello.txt", zip::write::FileOptions::default())
+                .unwrap();
+            zip.write_all(b"hello world").unwrap();
+            zip.finish().unwrap();
+        }
+
+        let out_dir = dir.path().join("out");
+        let files = extract_with_hint(&zip_path, &out_dir, None).unwrap();
+
+        assert_eq!(files.len(), 1);
+        assert_eq!(fs::read_to_string(&files[0]).unwrap(), "hello world");
+    }
+
+    #[test]
+    fn extracts_targz_archive() {
+        let dir = tempdir().unwrap();
+        let tar_path = dir.path().join("test.tar.gz");
+
+        // Create a simple tar.gz
+        {
+            let file = fs::File::create(&tar_path).unwrap();
+            let enc = flate2::write::GzEncoder::new(file, flate2::Compression::default());
+            let mut tar = tar::Builder::new(enc);
+            let mut header = tar::Header::new_gnu();
+            let data = b"tar content";
+            header.set_size(data.len() as u64);
+            header.set_mode(0o644);
+            header.set_cksum();
+            tar.append_data(&mut header, "file.txt", &data[..]).unwrap();
+            tar.finish().unwrap();
+        }
+
+        let out_dir = dir.path().join("out");
+        let files = extract_with_hint(&tar_path, &out_dir, Some("tar.gz")).unwrap();
+
+        assert_eq!(files.len(), 1);
+        assert_eq!(fs::read_to_string(&files[0]).unwrap(), "tar content");
+    }
+
+    #[test]
+    fn rejects_unsupported_format() {
+        let dir = tempdir().unwrap();
+        let txt_path = dir.path().join("file.txt");
+        fs::write(&txt_path, "not an archive").unwrap();
+
+        let out_dir = dir.path().join("out");
+        let result = extract_with_hint(&txt_path, &out_dir, None);
+
+        assert!(result.is_err());
+    }
+}

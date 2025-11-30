@@ -65,3 +65,47 @@ fn hash_text(text: &str) -> String {
     h.update(text.as_bytes());
     hex::encode(h.finalize())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tempfile::tempdir;
+
+    #[test]
+    fn loads_empty_tracker() {
+        let dir = tempdir().unwrap();
+        let tracker = LicenseTracker::load(dir.path()).unwrap();
+        assert!(!tracker.is_accepted("any text"));
+    }
+
+    #[test]
+    fn records_and_checks_license() {
+        let dir = tempdir().unwrap();
+        let mut tracker = LicenseTracker::load(dir.path()).unwrap();
+
+        assert!(!tracker.is_accepted("MIT License"));
+        tracker.record("MIT License").unwrap();
+        assert!(tracker.is_accepted("MIT License"));
+    }
+
+    #[test]
+    fn persists_across_loads() {
+        let dir = tempdir().unwrap();
+
+        {
+            let mut tracker = LicenseTracker::load(dir.path()).unwrap();
+            tracker.record("Apache License").unwrap();
+        }
+
+        let tracker = LicenseTracker::load(dir.path()).unwrap();
+        assert!(tracker.is_accepted("Apache License"));
+    }
+
+    #[test]
+    fn different_texts_have_different_hashes() {
+        let hash1 = hash_text("License A");
+        let hash2 = hash_text("License B");
+        assert_ne!(hash1, hash2);
+        assert_eq!(hash1.len(), 64); // SHA256 hex length
+    }
+}

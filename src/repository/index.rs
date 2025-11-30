@@ -200,3 +200,94 @@ pub fn build_indexes(config: &Config) -> Result<()> {
     fs::write(fni_path, fni_contents)?;
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+    use tempfile::tempdir;
+
+    fn setup_test_formulas(dir: &Path) {
+        fs::create_dir_all(dir).unwrap();
+        fs::write(dir.join("formula_index.yml"), "roboto: Formulas/roboto.yml\n").unwrap();
+        fs::write(
+            dir.join("formula_filename_index.yml"),
+            "roboto: Formulas/roboto.yml\n",
+        )
+        .unwrap();
+
+        let formulas_dir = dir.join("Formulas");
+        fs::create_dir_all(&formulas_dir).unwrap();
+        let mut file = fs::File::create(formulas_dir.join("roboto.yml")).unwrap();
+        writeln!(
+            file,
+            "name: Roboto\nresources:\n  default:\n    urls: ['https://example.com']\nfonts: []"
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn loads_indexes_from_files() {
+        let dir = tempdir().unwrap();
+        setup_test_formulas(dir.path());
+
+        let config = crate::config::Config {
+            fonts_path: dir.path().join("fonts"),
+            formulas_path: dir.path().to_path_buf(),
+            open_timeout_secs: 1,
+            read_timeout_secs: 1,
+        };
+
+        let indexes = load_indexes(&config).unwrap();
+        assert!(indexes.formula_index.0.contains_key("roboto"));
+    }
+
+    #[test]
+    fn resolves_formula_path() {
+        let dir = tempdir().unwrap();
+        setup_test_formulas(dir.path());
+
+        let config = crate::config::Config {
+            fonts_path: dir.path().join("fonts"),
+            formulas_path: dir.path().to_path_buf(),
+            open_timeout_secs: 1,
+            read_timeout_secs: 1,
+        };
+
+        let indexes = load_indexes(&config).unwrap();
+        let path = formula_path(&config, &indexes, "roboto");
+
+        assert!(path.is_some());
+        assert!(path.unwrap().ends_with("roboto.yml"));
+    }
+
+    #[test]
+    fn loads_formula_file() {
+        let dir = tempdir().unwrap();
+        setup_test_formulas(dir.path());
+
+        let formula_file = dir.path().join("Formulas/roboto.yml");
+        let formula = load_formula(&formula_file).unwrap();
+
+        assert_eq!(formula.name, Some("Roboto".to_string()));
+        assert_eq!(formula.resources.len(), 1);
+    }
+
+    #[test]
+    fn formula_path_returns_none_for_unknown() {
+        let dir = tempdir().unwrap();
+        setup_test_formulas(dir.path());
+
+        let config = crate::config::Config {
+            fonts_path: dir.path().join("fonts"),
+            formulas_path: dir.path().to_path_buf(),
+            open_timeout_secs: 1,
+            read_timeout_secs: 1,
+        };
+
+        let indexes = load_indexes(&config).unwrap();
+        let path = formula_path(&config, &indexes, "nonexistent_font");
+
+        assert!(path.is_none());
+    }
+}

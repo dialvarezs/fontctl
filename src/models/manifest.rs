@@ -48,3 +48,43 @@ pub fn show_locations(config: &crate::config::Config, path: &Path) -> Result<()>
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+    use tempfile::NamedTempFile;
+
+    #[test]
+    fn parses_valid_manifest() {
+        let mut file = NamedTempFile::new().unwrap();
+        writeln!(file, "Roboto:\n  - Regular\n  - Bold\nOpen Sans:\n  - Light").unwrap();
+
+        let manifest = load_manifest(file.path()).unwrap();
+
+        assert_eq!(manifest.fonts.len(), 2);
+        assert_eq!(
+            manifest.fonts.get("Roboto").unwrap(),
+            &vec!["Regular".to_string(), "Bold".to_string()]
+        );
+        assert_eq!(
+            manifest.fonts.get("Open Sans").unwrap(),
+            &vec!["Light".to_string()]
+        );
+    }
+
+    #[test]
+    fn errors_on_invalid_yaml() {
+        let mut file = NamedTempFile::new().unwrap();
+        writeln!(file, "not: valid: yaml: {{}}").unwrap();
+
+        let result = load_manifest(file.path());
+        assert!(result.is_err());
+    }
+
+    #[test]
+    fn errors_on_missing_file() {
+        let result = load_manifest(Path::new("/nonexistent/manifest.yml"));
+        assert!(result.is_err());
+    }
+}

@@ -1,0 +1,6 @@
+TestFont:
+  - Regular
+  - Bold
+TestFont Light:
+  - Regular
+  - Italic

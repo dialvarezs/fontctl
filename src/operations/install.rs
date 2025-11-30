@@ -630,3 +630,59 @@ fn refresh_cache() -> Result<()> {
         Ok(())
     }
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn normalize_style_lowercases_and_underscores() {
+        assert_eq!(normalize_style("Bold Italic"), "bold_italic");
+        assert_eq!(normalize_style("Semi-Bold"), "semi_bold");
+        assert_eq!(normalize_style("REGULAR"), "regular");
+    }
+
+    #[test]
+    fn extract_weight_suffix_finds_light() {
+        let (base, weight) = extract_weight_suffix("Fira Sans Light");
+        assert_eq!(base, "fira_sans");
+        assert_eq!(weight, Some("light".to_string()));
+    }
+
+    #[test]
+    fn extract_weight_suffix_finds_medium() {
+        let (base, weight) = extract_weight_suffix("Roboto Medium");
+        assert_eq!(base, "roboto");
+        assert_eq!(weight, Some("medium".to_string()));
+    }
+
+    #[test]
+    fn extract_weight_suffix_none_for_base() {
+        let (base, weight) = extract_weight_suffix("Fira Sans");
+        assert_eq!(base, "fira_sans");
+        assert!(weight.is_none());
+    }
+
+    #[test]
+    fn compute_actual_styles_base_family() {
+        let styles = vec!["Regular".to_string(), "Bold".to_string(), "Italic".to_string()];
+        let actual = compute_actual_styles("Roboto", styles);
+        assert_eq!(actual, vec!["regular", "bold", "italic"]);
+    }
+
+    #[test]
+    fn compute_actual_styles_with_weight() {
+        let styles = vec!["Regular".to_string(), "Italic".to_string()];
+        let actual = compute_actual_styles("Fira Sans Light", styles);
+        assert_eq!(actual, vec!["light", "light_italic"]);
+    }
+
+    #[test]
+    fn compute_actual_styles_medium_weight() {
+        let styles = vec!["Regular".to_string(), "Italic".to_string()];
+        let actual = compute_actual_styles("Noto Sans Medium", styles);
+        assert_eq!(actual, vec!["medium", "medium_italic"]);
+    }
+}
+

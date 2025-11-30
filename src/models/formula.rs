@@ -92,7 +92,7 @@ pub enum StyleSpec {
     #[allow(dead_code)]
     Name(String),
     /// Detailed style mapping with file paths and metadata.
-    Map(std::collections::HashMap<String, serde_yaml::Value>),
+    Map(std::collections::HashMap<String, serde_yaml_ng::Value>),
 }
 
 /// A named collection of fonts within a formula.

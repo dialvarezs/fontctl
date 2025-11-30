@@ -24,7 +24,7 @@ pub fn build_filename_map(formula: &Formula) -> HashMap<String, String> {
     for font in &formula.fonts {
         for style in &font.styles {
             if let StyleSpec::Map(m) = style
-                && let Some(serde_yaml::Value::String(file)) = m.get("font")
+                && let Some(serde_yaml_ng::Value::String(file)) = m.get("font")
             {
                 let family = m
                     .get("preferred_family_name")
@@ -162,7 +162,10 @@ mod tests {
 
     #[test]
     fn dest_filename_generates_correct_name() {
-        assert_eq!(dest_filename("Roboto", "font.ttf", "ttf"), "roboto-font.ttf");
+        assert_eq!(
+            dest_filename("Roboto", "font.ttf", "ttf"),
+            "roboto-font.ttf"
+        );
         assert_eq!(
             dest_filename("Open Sans", "regular.otf", "otf"),
             "open_sans-regular.otf"

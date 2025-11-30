@@ -29,7 +29,7 @@ pub struct Manifest {
 pub fn load_manifest(path: &Path) -> Result<Manifest> {
     let data = fs::read_to_string(path)
         .with_context(|| format!("Unable to read manifest at {}", path.display()))?;
-    let manifest: Manifest = serde_yaml::from_str(&data)
+    let manifest: Manifest = serde_yaml_ng::from_str(&data)
         .with_context(|| format!("Unable to parse manifest {}", path.display()))?;
     Ok(manifest)
 }
@@ -58,7 +58,11 @@ mod tests {
     #[test]
     fn parses_valid_manifest() {
         let mut file = NamedTempFile::new().unwrap();
-        writeln!(file, "Roboto:\n  - Regular\n  - Bold\nOpen Sans:\n  - Light").unwrap();
+        writeln!(
+            file,
+            "Roboto:\n  - Regular\n  - Bold\nOpen Sans:\n  - Light"
+        )
+        .unwrap();
 
         let manifest = load_manifest(file.path()).unwrap();
 

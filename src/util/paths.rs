@@ -41,7 +41,9 @@ pub fn default_fonts_dir() -> PathBuf {
 
 /// Checks if a target string looks like a manifest file path.
 pub fn looks_like_manifest(target: &str) -> bool {
-    target.ends_with(".yml") || target.ends_with(".yaml") || target.eq_ignore_ascii_case("manifest.yml")
+    target.ends_with(".yml")
+        || target.ends_with(".yaml")
+        || target.eq_ignore_ascii_case("manifest.yml")
 }
 
 #[cfg(test)]

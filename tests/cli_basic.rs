@@ -12,8 +12,14 @@ fn where_command_prints_path() {
 
     cargo_bin_cmd!("fontxide")
         .arg("where")
-        .env("FONTXIDE_FONTS", dir.path().join("fonts").to_string_lossy().to_string())
-        .env("FONTXIDE_FORMULAS", dir.path().join("formulas").to_string_lossy().to_string())
+        .env(
+            "FONTXIDE_FONTS",
+            dir.path().join("fonts").to_string_lossy().to_string(),
+        )
+        .env(
+            "FONTXIDE_FORMULAS",
+            dir.path().join("formulas").to_string_lossy().to_string(),
+        )
         .assert()
         .success()
         .stdout(contains("fonts"));
@@ -26,8 +32,14 @@ fn status_reports_not_installed() {
     cargo_bin_cmd!("fontxide")
         .arg("status")
         .arg("nonexistent_font")
-        .env("FONTXIDE_FONTS", dir.path().join("fonts").to_string_lossy().to_string())
-        .env("FONTXIDE_FORMULAS", dir.path().join("formulas").to_string_lossy().to_string())
+        .env(
+            "FONTXIDE_FONTS",
+            dir.path().join("fonts").to_string_lossy().to_string(),
+        )
+        .env(
+            "FONTXIDE_FORMULAS",
+            dir.path().join("formulas").to_string_lossy().to_string(),
+        )
         .assert()
         .success()
         .stdout(contains("not installed"));
@@ -38,14 +50,17 @@ fn list_with_empty_index_shows_nothing() {
     let dir = tempdir().unwrap();
     let formulas = dir.path().join("formulas");
     fs::create_dir_all(&formulas).unwrap();
-    
+
     // Create empty indexes
     fs::write(formulas.join("formula_index.yml"), "{}\n").unwrap();
     fs::write(formulas.join("formula_filename_index.yml"), "{}\n").unwrap();
 
     cargo_bin_cmd!("fontxide")
         .arg("list")
-        .env("FONTXIDE_FONTS", dir.path().join("fonts").to_string_lossy().to_string())
+        .env(
+            "FONTXIDE_FONTS",
+            dir.path().join("fonts").to_string_lossy().to_string(),
+        )
         .env("FONTXIDE_FORMULAS", formulas.to_string_lossy().to_string())
         .assert()
         .success();
@@ -58,8 +73,16 @@ fn dry_run_shows_download_plan() {
     fs::create_dir_all(&formulas).unwrap();
 
     // Create minimal index
-    fs::write(formulas.join("formula_index.yml"), "testfont: Formulas/testfont.yml\n").unwrap();
-    fs::write(formulas.join("formula_filename_index.yml"), "testfont: Formulas/testfont.yml\n").unwrap();
+    fs::write(
+        formulas.join("formula_index.yml"),
+        "testfont: Formulas/testfont.yml\n",
+    )
+    .unwrap();
+    fs::write(
+        formulas.join("formula_filename_index.yml"),
+        "testfont: Formulas/testfont.yml\n",
+    )
+    .unwrap();
 
     // Create formula directory and file
     let formulas_dir = formulas.join("Formulas");

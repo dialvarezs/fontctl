@@ -9,7 +9,7 @@ use std::{
     process::Command,
 };
 
-use anyhow::{anyhow, Context, Result};
+use anyhow::{Context, Result, anyhow};
 use serde::de::DeserializeOwned;
 
 use crate::{
@@ -97,7 +97,7 @@ fn load_yaml<T: DeserializeOwned>(path: &Path) -> Result<T> {
     }
     let data =
         fs::read_to_string(path).with_context(|| format!("Unable to read {}", path.display()))?;
-    let value = serde_yaml::from_str(&data)
+    let value = serde_yaml_ng::from_str(&data)
         .with_context(|| format!("Unable to parse {}", path.display()))?;
     Ok(value)
 }
@@ -152,7 +152,7 @@ fn normalize_name(name: &str) -> String {
 pub fn load_formula(path: &Path) -> Result<Formula> {
     let data = fs::read_to_string(path)
         .with_context(|| format!("Unable to read formula {}", path.display()))?;
-    let formula: Formula = serde_yaml::from_str(&data)
+    let formula: Formula = serde_yaml_ng::from_str(&data)
         .with_context(|| format!("Unable to parse formula {}", path.display()))?;
     Ok(formula)
 }
@@ -194,8 +194,8 @@ pub fn build_indexes(config: &Config) -> Result<()> {
 
     let fi_path = config.formulas_path.join("formula_index.yml");
     let fni_path = config.formulas_path.join("formula_filename_index.yml");
-    let fi_contents = serde_yaml::to_string(&fi)?;
-    let fni_contents = serde_yaml::to_string(&fni)?;
+    let fi_contents = serde_yaml_ng::to_string(&fi)?;
+    let fni_contents = serde_yaml_ng::to_string(&fni)?;
     fs::write(fi_path, fi_contents)?;
     fs::write(fni_path, fni_contents)?;
     Ok(())
@@ -209,7 +209,11 @@ mod tests {
 
     fn setup_test_formulas(dir: &Path) {
         fs::create_dir_all(dir).unwrap();
-        fs::write(dir.join("formula_index.yml"), "roboto: Formulas/roboto.yml\n").unwrap();
+        fs::write(
+            dir.join("formula_index.yml"),
+            "roboto: Formulas/roboto.yml\n",
+        )
+        .unwrap();
         fs::write(
             dir.join("formula_filename_index.yml"),
             "roboto: Formulas/roboto.yml\n",

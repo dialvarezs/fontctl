@@ -13,7 +13,7 @@ use std::{
     time::Duration,
 };
 
-use anyhow::{anyhow, Context, Result};
+use anyhow::{Context, Result, anyhow};
 use walkdir::WalkDir;
 
 use super::InstallOptions;
@@ -32,9 +32,20 @@ fn normalize_style(s: &str) -> String {
 
 /// Known font weight names that can appear as suffixes in font family names.
 const WEIGHT_SUFFIXES: &[&str] = &[
-    "thin", "hairline", "extralight", "ultralight", "light", 
-    "regular", "medium", "semibold", "demibold", "bold", 
-    "extrabold", "ultrabold", "black", "heavy"
+    "thin",
+    "hairline",
+    "extralight",
+    "ultralight",
+    "light",
+    "regular",
+    "medium",
+    "semibold",
+    "demibold",
+    "bold",
+    "extrabold",
+    "ultrabold",
+    "black",
+    "heavy",
 ];
 
 /// Extracts the weight suffix from a font family name.
@@ -42,7 +53,7 @@ const WEIGHT_SUFFIXES: &[&str] = &[
 fn extract_weight_suffix(family: &str) -> (String, Option<String>) {
     let normalized = normalize_style(family);
     let parts: Vec<&str> = normalized.rsplitn(2, '_').collect();
-    
+
     if parts.len() == 2 {
         let potential_weight = parts[0];
         if WEIGHT_SUFFIXES.contains(&potential_weight) && potential_weight != "regular" {
@@ -53,25 +64,26 @@ fn extract_weight_suffix(family: &str) -> (String, Option<String>) {
 }
 
 /// Converts requested styles to actual style names, accounting for weight in family name.
-/// 
+///
 /// For "Fira Sans Light" with styles ["Regular", "Italic"]:
 /// - "Regular" becomes "light" (the weight itself)
 /// - "Italic" becomes "light_italic" (weight + italic)
 fn compute_actual_styles(family: &str, styles: Vec<String>) -> Vec<String> {
     let (_, weight) = extract_weight_suffix(family);
-    
+
     match weight {
-        Some(w) => {
-            styles.into_iter().map(|s| {
+        Some(w) => styles
+            .into_iter()
+            .map(|s| {
                 let norm = normalize_style(&s);
                 if norm == "regular" {
                     w.clone()
                 } else {
                     format!("{}_{}", w, norm)
                 }
-            }).collect()
-        }
-        None => styles.into_iter().map(|s| normalize_style(&s)).collect()
+            })
+            .collect(),
+        None => styles.into_iter().map(|s| normalize_style(&s)).collect(),
     }
 }
 
@@ -301,7 +313,11 @@ fn process_resource(
     let mut font_paths = Vec::new();
     let mut extract_dir: Option<PathBuf> = None;
 
-    let format_hint = ctx.formula.extract.as_ref().and_then(|e| e.format.as_deref());
+    let format_hint = ctx
+        .formula
+        .extract
+        .as_ref()
+        .and_then(|e| e.format.as_deref());
     let signature = format!(
         "{}|{}|{}",
         urls.join(";"),
@@ -473,7 +489,10 @@ fn process_resource(
                         .unwrap_or("");
                     let matches = set.contains(style_part);
                     if ctx.options.verbose {
-                        eprintln!("debug: {} -> {} (style={}) matches={}", fname, dest, style_part, matches);
+                        eprintln!(
+                            "debug: {} -> {} (style={}) matches={}",
+                            fname, dest, style_part, matches
+                        );
                     }
                     return matches;
                 }
@@ -500,7 +519,9 @@ fn process_resource(
 
                 let filename =
                     font_files::generate_target_name(ctx.font_name, &path, ext, ctx.filename_map)
-                        .unwrap_or_else(|| font_files::dest_filename(ctx.font_name, &source_name, ext));
+                        .unwrap_or_else(|| {
+                            font_files::dest_filename(ctx.font_name, &source_name, ext)
+                        });
                 let target_path = ctx.config.fonts_path.join(&filename);
                 if let Some(parent) = target_path.parent() {
                     fs::create_dir_all(parent)?;
@@ -631,7 +652,6 @@ fn refresh_cache() -> Result<()> {
     }
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -666,7 +686,11 @@ mod tests {
 
     #[test]
     fn compute_actual_styles_base_family() {
-        let styles = vec!["Regular".to_string(), "Bold".to_string(), "Italic".to_string()];
+        let styles = vec![
+            "Regular".to_string(),
+            "Bold".to_string(),
+            "Italic".to_string(),
+        ];
         let actual = compute_actual_styles("Roboto", styles);
         assert_eq!(actual, vec!["regular", "bold", "italic"]);
     }
@@ -685,4 +709,3 @@ mod tests {
         assert_eq!(actual, vec!["medium", "medium_italic"]);
     }
 }
-

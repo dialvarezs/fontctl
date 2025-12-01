@@ -1,11 +1,11 @@
 //! Application configuration management.
 //!
 //! Configuration is loaded from (in order of priority):
-//! 1. `FONTXIDE_CONFIG` environment variable pointing to a TOML file
-//! 2. `~/.config/fontxide/config.toml` (or platform equivalent)
+//! 1. `FONTCTL_CONFIG` environment variable pointing to a TOML file
+//! 2. `~/.config/fontctl/config.toml` (or platform equivalent)
 //! 3. Built-in defaults
 //!
-//! Individual paths can be overridden via `FONTXIDE_FONTS` and `FONTXIDE_FORMULAS`.
+//! Individual paths can be overridden via `FONTCTL_FONTS` and `FONTCTL_FORMULAS`.
 
 use std::{fs, path::PathBuf};
 
@@ -16,9 +16,9 @@ use serde::{Deserialize, Serialize};
 use crate::util::paths;
 
 const CONFIG_FILE: &str = "config.toml";
-const ENV_CONFIG: &str = "FONTXIDE_CONFIG";
-const ENV_FONTS: &str = "FONTXIDE_FONTS";
-const ENV_FORMULAS: &str = "FONTXIDE_FORMULAS";
+const ENV_CONFIG: &str = "FONTCTL_CONFIG";
+const ENV_FONTS: &str = "FONTCTL_FONTS";
+const ENV_FORMULAS: &str = "FONTCTL_FORMULAS";
 
 /// Application configuration holding paths and timeouts.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -51,11 +51,11 @@ impl Config {
     /// Loads configuration from environment or file system.
     ///
     /// # Priority
-    /// 1. If `FONTXIDE_CONFIG` is set, loads from that path
-    /// 2. Otherwise checks `~/.config/fontxide/config.toml`
+    /// 1. If `FONTCTL_CONFIG` is set, loads from that path
+    /// 2. Otherwise checks `~/.config/fontctl/config.toml`
     /// 3. Falls back to defaults if no config file exists
     ///
-    /// After loading, applies any `FONTXIDE_FONTS` or `FONTXIDE_FORMULAS` overrides.
+    /// After loading, applies any `FONTCTL_FONTS` or `FONTCTL_FORMULAS` overrides.
     pub fn load() -> Result<Self> {
         if let Ok(path) = std::env::var(ENV_CONFIG)
             && !path.is_empty()
@@ -66,7 +66,7 @@ impl Config {
         let cfg_dir = config_dir()
             .or_else(|| home_dir().map(|h| h.join(".config")))
             .context("Unable to determine config directory")?;
-        let path = cfg_dir.join("fontxide").join(CONFIG_FILE);
+        let path = cfg_dir.join("fontctl").join(CONFIG_FILE);
 
         let mut cfg = if path.exists() {
             Self::from_path(path)?
@@ -115,6 +115,6 @@ fn default_formulas_dir() -> PathBuf {
     config_dir()
         .or_else(|| home_dir().map(|h| h.join(".config")))
         .unwrap_or_else(|| PathBuf::from(".config"))
-        .join("fontxide")
+        .join("fontctl")
         .join("formulas")
 }

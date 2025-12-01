@@ -91,7 +91,7 @@ pub fn load_indexes(config: &Config) -> Result<Indexes> {
 fn load_yaml<T: DeserializeOwned>(path: &Path) -> Result<T> {
     if !path.exists() {
         return Err(anyhow!(
-            "{} missing; run fontxide update-index",
+            "{} missing; run fontctl update-index",
             path.display()
         ));
     }
@@ -165,7 +165,7 @@ pub fn build_indexes(config: &Config) -> Result<()> {
     let formulas_dir = config.formulas_path.join("Formulas");
     if !formulas_dir.exists() {
         return Err(anyhow!(
-            "Formulas directory missing; run fontxide update-index"
+            "Formulas directory missing; run fontctl update-index"
         ));
     }
 

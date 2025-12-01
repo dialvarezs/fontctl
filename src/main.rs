@@ -1,4 +1,4 @@
-//! fontxide - A Rust reimplementation of Fontist essentials.
+//! fontctl - A Rust reimplementation of Fontist essentials.
 //!
 //! This CLI tool provides font management capabilities including:
 //! - Installing fonts from formulas or manifest files

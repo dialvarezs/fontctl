@@ -1,8 +1,8 @@
-# CLAUDE.md - fontxide
+# CLAUDE.md - fontctl
 
 ## Project Overview
 
-**fontxide** is a CLI font manager for installing fonts from formulas (similar to Homebrew). It downloads fonts from various sources (Google Fonts, GitHub releases, direct URLs), extracts archives, and installs fonts to the user's font directory.
+**fontctl** is a CLI font manager for installing fonts from formulas (similar to Homebrew). It downloads fonts from various sources (Google Fonts, GitHub releases, direct URLs), extracts archives, and installs fonts to the user's font directory.
 
 ## Build & Test Commands
 
@@ -39,7 +39,7 @@ src/
 
 ### Formulas
 YAML files defining how to download/install a font:
-- Located in `~/.config/fontxide/formulas/Formulas/`
+- Located in `~/.config/fontctl/formulas/Formulas/`
 - Indexed by `formula_index.yml` and `formula_filename_index.yml`
 - Contain URLs, font metadata, style mappings
 
@@ -88,31 +88,31 @@ Not covered (needs mocking):
 ## Environment Variables
 
 ```bash
-FONTXIDE_FONTS=/path/to/fonts      # Font install directory
-FONTXIDE_FORMULAS=/path/to/formulas # Formula repository
-FONTXIDE_CONFIG=/path/to/config    # Config file path
+FONTCTL_FONTS=/path/to/fonts      # Font install directory
+FONTCTL_FORMULAS=/path/to/formulas # Formula repository
+FONTCTL_CONFIG=/path/to/config    # Config file path
 ```
 
 ## Example Usage
 
 ```bash
 # Install single font
-fontxide install Roboto
+fontctl install Roboto
 
 # Install from manifest
-fontxide install manifest.yml -d ./fonts -y
+fontctl install manifest.yml -d ./fonts -y
 
 # Dry run
-fontxide install Roboto --dry-run
+fontctl install Roboto --dry-run
 
 # Check status
-fontxide status Roboto
+fontctl status Roboto
 
 # List available fonts
-fontxide list
+fontctl list
 
 # Show font directory
-fontxide where
+fontctl where
 ```
 
 ## Test Fixtures

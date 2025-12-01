@@ -5,7 +5,7 @@ use clap::{Parser, Subcommand};
 /// Main CLI structure parsed from command-line arguments.
 #[derive(Parser, Debug)]
 #[command(
-    name = "fontxide",
+    name = "fontctl",
     about = "Rust reimplementation of Fontist essentials"
 )]
 pub struct Cli {
@@ -17,7 +17,7 @@ pub struct Cli {
     pub command: Commands,
 }
 
-/// Available subcommands for the fontxide CLI.
+/// Available subcommands for the fontctl CLI.
 #[derive(Subcommand, Debug)]
 pub enum Commands {
     /// Install a single font or a manifest.yml

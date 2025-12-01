@@ -60,7 +60,7 @@ impl Downloader {
             .filter(|s| !s.is_empty())
             .unwrap_or("download.bin");
         let ts = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
-        let dir = std::env::temp_dir().join(format!("fontxide-{}-{}", std::process::id(), ts));
+        let dir = std::env::temp_dir().join(format!("fontctl-{}-{}", std::process::id(), ts));
         fs::create_dir_all(&dir)?;
         let dest = dir.join(filename);
 

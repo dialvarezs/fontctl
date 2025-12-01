@@ -10,14 +10,14 @@ use tempfile::tempdir;
 fn where_command_prints_path() {
     let dir = tempdir().unwrap();
 
-    cargo_bin_cmd!("fontxide")
+    cargo_bin_cmd!("fontctl")
         .arg("where")
         .env(
-            "FONTXIDE_FONTS",
+            "FONTCTL_FONTS",
             dir.path().join("fonts").to_string_lossy().to_string(),
         )
         .env(
-            "FONTXIDE_FORMULAS",
+            "FONTCTL_FORMULAS",
             dir.path().join("formulas").to_string_lossy().to_string(),
         )
         .assert()
@@ -29,15 +29,15 @@ fn where_command_prints_path() {
 fn status_reports_not_installed() {
     let dir = tempdir().unwrap();
 
-    cargo_bin_cmd!("fontxide")
+    cargo_bin_cmd!("fontctl")
         .arg("status")
         .arg("nonexistent_font")
         .env(
-            "FONTXIDE_FONTS",
+            "FONTCTL_FONTS",
             dir.path().join("fonts").to_string_lossy().to_string(),
         )
         .env(
-            "FONTXIDE_FORMULAS",
+            "FONTCTL_FORMULAS",
             dir.path().join("formulas").to_string_lossy().to_string(),
         )
         .assert()
@@ -55,13 +55,13 @@ fn list_with_empty_index_shows_nothing() {
     fs::write(formulas.join("formula_index.yml"), "{}\n").unwrap();
     fs::write(formulas.join("formula_filename_index.yml"), "{}\n").unwrap();
 
-    cargo_bin_cmd!("fontxide")
+    cargo_bin_cmd!("fontctl")
         .arg("list")
         .env(
-            "FONTXIDE_FONTS",
+            "FONTCTL_FONTS",
             dir.path().join("fonts").to_string_lossy().to_string(),
         )
-        .env("FONTXIDE_FORMULAS", formulas.to_string_lossy().to_string())
+        .env("FONTCTL_FORMULAS", formulas.to_string_lossy().to_string())
         .assert()
         .success();
 }
@@ -90,14 +90,14 @@ fn dry_run_shows_download_plan() {
     let mut f = fs::File::create(formulas_dir.join("testfont.yml")).unwrap();
     writeln!(f, "name: TestFont\nresources:\n  default:\n    urls: ['https://example.com/font.zip']\nfonts: []").unwrap();
 
-    cargo_bin_cmd!("fontxide")
+    cargo_bin_cmd!("fontctl")
         .arg("install")
         .arg("testfont")
         .arg("--dry-run")
         .arg("--accept-all")
         .arg("--dest")
         .arg(dir.path().join("fonts").to_string_lossy().to_string())
-        .env("FONTXIDE_FORMULAS", formulas.to_string_lossy().to_string())
+        .env("FONTCTL_FORMULAS", formulas.to_string_lossy().to_string())
         .assert()
         .success()
         .stdout(contains("[dry-run] would download"));
@@ -105,7 +105,7 @@ fn dry_run_shows_download_plan() {
 
 #[test]
 fn help_shows_usage() {
-    cargo_bin_cmd!("fontxide")
+    cargo_bin_cmd!("fontctl")
         .arg("--help")
         .assert()
         .success()

@@ -55,15 +55,15 @@ pub fn sanitize_name(name: &str) -> String {
     name.trim().replace(' ', "_").to_lowercase()
 }
 
-/// Strips the fontxide download prefix from a filename.
+/// Strips the fontctl download prefix from a filename.
 ///
-/// Downloaded files have format: `fontxide-{pid}-{timestamp}-{original_name}`
-fn strip_fontxide_prefix(filename: &str) -> Option<String> {
-    if !filename.starts_with("fontxide-") {
+/// Downloaded files have format: `fontctl-{pid}-{timestamp}-{original_name}`
+fn strip_fontctl_prefix(filename: &str) -> Option<String> {
+    if !filename.starts_with("fontctl-") {
         return None;
     }
     let mut parts = filename.splitn(4, '-');
-    let _first = parts.next()?; // fontxide
+    let _first = parts.next()?; // fontctl
     let _pid = parts.next()?;
     let _ts = parts.next()?;
     let rest = parts.next()?;
@@ -72,7 +72,7 @@ fn strip_fontxide_prefix(filename: &str) -> Option<String> {
 
 /// Generates a destination filename from font name and source filename.
 pub fn dest_filename(font_name: &str, source: &str, ext: &str) -> String {
-    let base = strip_fontxide_prefix(source).unwrap_or_else(|| source.to_string());
+    let base = strip_fontctl_prefix(source).unwrap_or_else(|| source.to_string());
     let stem = base.trim_end_matches(&format!(".{}", ext));
     format!("{}-{}.{}", sanitize_name(font_name), stem, ext)
 }
@@ -173,9 +173,9 @@ mod tests {
     }
 
     #[test]
-    fn dest_filename_strips_fontxide_prefix() {
+    fn dest_filename_strips_fontctl_prefix() {
         assert_eq!(
-            dest_filename("Roboto", "fontxide-123-456-font.ttf", "ttf"),
+            dest_filename("Roboto", "fontctl-123-456-font.ttf", "ttf"),
             "roboto-font.ttf"
         );
     }
